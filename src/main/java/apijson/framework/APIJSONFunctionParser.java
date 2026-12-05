@@ -30,6 +30,7 @@ import static apijson.JSONRequest.KEY_COUNT;
 import static apijson.RequestMethod.*;
 import static apijson.framework.APIJSONConstant.FUNCTION_;
 import static apijson.framework.APIJSONConstant.SCRIPT_;
+import static apijson.orm.AbstractVerifier.ROLE_MAP;
 
 
 /**可远程调用的函数类
@@ -39,10 +40,7 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 	public static final String TAG = "APIJSONFunctionParser";
 
 	@NotNull
-	public static final String[] ALL_METHODS;
-	static {
-		ALL_METHODS = new String[]{ GET.name(), HEAD.name(), GETS.name(), HEADS.name(), POST.name(), PUT.name(), DELETE.name() };
-	}
+	public static final String[] ALL_METHODS = ALL_NAMES;
 
 	private HttpSession session;
 	public APIJSONFunctionParser() {
@@ -274,35 +272,48 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 				}
 			}
 			newMap.put(name, item);  // 必须在测试 invoke 前把配置 put 进 FUNCTION_MAP！
-
-			String[] methods = StringUtil.split(getString(item, "methods"));
-
+			String mtd = getString(item, "method");
+			if (StringUtil.isEmpty(mtd)) {
+				mtd = getString(item, "methods");
+			}
+			String[] methods = StringUtil.split(mtd);
 			if (methods == null || methods.length <= 0) {
 				methods = ALL_METHODS;
 			}
+
+			String[] tags = StringUtil.split(getString(item, JSONRequest.KEY_TAG));
+
+			String[] roles = StringUtil.split(getString(item, JSONRequest.KEY_ROLE));
+//			if (roles == null || roles.length <= 0) {
+//				roles = ROLE_MAP.keySet().toArray(new String[0]);
+//			}
 
 			if (demo != null){
 				String key = ("sql".equals(language) ? "@" : "") + "result()";
 				if (! demo.containsKey(key)) {
 					demo.put(key, getFunctionCall(name, getString(item, "arguments")));
 				}
-				demo.put(apijson.JSONRequest.KEY_TAG, item.get(apijson.JSONRequest.KEY_TAG));
-				demo.put(apijson.JSONRequest.KEY_VERSION, item.get(apijson.JSONRequest.KEY_VERSION));
+				demo.put(JSONRequest.KEY_VERSION, item.get(JSONRequest.KEY_VERSION));
+				demo.put(JSONRequest.KEY_TAG, tags == null || tags.length <= 0 ? null : tags[0]);
+				demo.put(JSONRequest.KEY_ROLE, roles == null || roles.length <= 0 ? null : roles[0]);
 			}
 
 			for (String method : methods) {
-				APIJSONParser<T, M, L> parser = APIJSONApplication.createParser();
-				M r = parser.setMethod(RequestMethod.valueOf(method))
-						.setNeedVerify(false)
-						.parseResponse(demo);
+//				for (String role : roles) {
+					APIJSONParser<T, M, L> parser = APIJSONApplication.createParser();
+					M r = parser.setMethod(RequestMethod.valueOf(method))
+//							.setGlobalRole(role)
+							.setNeedVerify(false) // 这里导致 @role 没有校验，其实 Function 也不应该和 @role 绑定
+							.parseResponse(demo);
 
-				if (! JSONResponse.isSuccess(r)) {
-					try {
-						onServerError(JSONResponse.getMsg(r), shutdownWhenServerError);
-					} catch (Exception e) {
-						throw new RuntimeException(e);
+					if (! JSONResponse.isSuccess(r)) {
+						try {
+							onServerError(JSONResponse.getMsg(r), shutdownWhenServerError);
+						} catch (Exception e) {
+							throw new RuntimeException(e);
+						}
 					}
-				}
+//				}
 			}
 		}
 
