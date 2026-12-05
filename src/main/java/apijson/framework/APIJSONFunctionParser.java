@@ -261,8 +261,8 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 			//			demo.put(apijson.JSONRequest.KEY_TAG, getString(item, apijson.JSONRequest.KEY_TAG));
 			//			demo.put(apijson.JSONRequest.KEY_VERSION, item.getInteger(apijson.JSONRequest.KEY_VERSION));
 			//加载脚本
-			if (item.get("language") != null) {
-				String language = getString(item, "language");
+			String language = getString(item, "language");
+			if (StringUtil.isNotEmpty(language)) {
 				// if (SCRIPT_EXECUTOR_MAP.get(language) == null) {
 				// 	onServerError("找不到脚本语言 " + language + " 对应的执行引擎！请先依赖相关库并在后端 APIJSONFunctionParser<T, M, L> 中注册！", shutdownWhenServerError);
 				// }
@@ -282,8 +282,9 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 			}
 
 			if (demo != null){
-				if (! demo.containsKey("result()")) {
-					demo.put("result()", getFunctionCall(name, getString(item, "arguments")));
+				String key = ("sql".equals(language) ? "@" : "") + "result()";
+				if (! demo.containsKey(key)) {
+					demo.put(key, getFunctionCall(name, getString(item, "arguments")));
 				}
 				demo.put(apijson.JSONRequest.KEY_TAG, item.get(apijson.JSONRequest.KEY_TAG));
 				demo.put(apijson.JSONRequest.KEY_VERSION, item.get(apijson.JSONRequest.KEY_VERSION));
