@@ -291,7 +291,7 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 //				roles = ROLE_MAP.keySet().toArray(new String[0]);
 //			}
 
-			if (demo != null){
+			if (demo != null) {
 				String key = ("sql".equals(language) ? "@" : "") + "result()";
 				if (! demo.containsKey(key)) {
 					demo.put(key, getFunctionCall(name, getString(item, "arguments")));
@@ -307,7 +307,7 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 					M r = parser.setMethod(RequestMethod.valueOf(method))
 //							.setGlobalRole(role)
 							.setNeedVerify(false) // 这里导致 @role 没有校验，其实 Function 也不应该和 @role 绑定
-							.parseResponse(demo);
+							.parseResponse((M) parseObject(toJSONString(demo)));
 
 					if (! JSONResponse.isSuccess(r)) {
 						try {
