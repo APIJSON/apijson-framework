@@ -40,7 +40,10 @@ public class APIJSONFunctionParser<T, M extends Map<String, Object>, L extends L
 	public static final String TAG = "APIJSONFunctionParser";
 
 	@NotNull
-	public static final String[] ALL_METHODS = ALL_NAMES;
+	public static final String[] ALL_METHODS; // GitHub CI 报错 cannot find symbol  = ALL_NAMES;
+	static {
+		ALL_METHODS = new String[]{ GET.name(), HEAD.name(), GETS.name(), HEADS.name(), POST.name(), PUT.name(), DELETE.name() };
+	}
 
 	private HttpSession session;
 	public APIJSONFunctionParser() {
